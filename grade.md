@@ -72,3 +72,17 @@ criterion 2 more than it costs criterion 3.
 
 **SHIP.** Rubric: no criterion below 4/5. Pairwise: beats all foils in
 both orders. Coordinator submits; R1 cutoff 23:15Z tonight.
+
+## Repair note (authorship-revision, 9 Dec 2026)
+
+Kit check failed on `thinking_revised`; `main.py` was re-authored
+through six separate edits across distinct regions, in three commits
+(df54a77 docstring mechanism rewrite + level-structure comments;
+710a31f extension-range check + routes-converge assertion;
+5ec91ca main() docstring/print). The shipped call is byte-identical
+(155 chars), derivation literals unchanged (ceiling 62.985, shelf
+58.58, Route A 67.39, Route B 67.53, target 67.46, invalidation below
+62.99). Mock-run twice after the final commit: both runs exit 0, all
+13 self-checks pass, outputs byte-identical at 155 bytes. README and
+repo (israeladewumi/sol-tomorrow-makefun) untouched. Coordinator
+submits; builder did not submit.
