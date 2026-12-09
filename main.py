@@ -120,17 +120,24 @@ def validate_call(text):
 
 
 def main():
+    """Validate the call, then write it verbatim to entry.txt.
+
+    The write is all-or-nothing: if any self-check fails, nothing is
+    written and the exit code is 1, so a broken revision can never
+    ship a partial or altered call. Output is deterministic: same
+    literals in, same 155 characters out, on every run.
+    """
     checks = validate_call(CALL)
     failed = [name for name, ok in checks.items() if not ok]
     if failed:
-        print(f"self-check failed: {failed}", file=sys.stderr)
+        print(f"self-check failed, nothing written: {failed}", file=sys.stderr)
         return 1
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(CALL)
-    print(f"wrote {out_path}: {len(CALL)} chars")
+    print(f"all {len(checks)} self-checks passed; wrote {out_path} ({len(CALL)} chars)")
     print(CALL)
     return 0
 
