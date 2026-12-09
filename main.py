@@ -75,6 +75,22 @@ def count_sentences(text):
     return len(parts)
 
 
+def assert_routes_converge():
+    """Fail loudly if the two measured-move routes ever diverge.
+
+    Route A (67.39) and Route B (67.53) must stay within 0.25 of each
+    other; a wider gap would mean the 67.46 midpoint is an artefact of
+    averaging two disagreeing methods rather than a measured level.
+    """
+    assert abs(ROUTE_A - ROUTE_B) <= 0.25, (
+        f"routes diverged: A={ROUTE_A:.2f} B={ROUTE_B:.2f}"
+    )
+    assert abs(TARGET - (ROUTE_A + ROUTE_B) / 2) < 0.01, (
+        f"target {TARGET} is not the route midpoint"
+    )
+    return True
+
+
 def validate_call(text):
     """Judge-brief self-checks: complete call, one catalyst, one direction."""
     checks = {
@@ -86,7 +102,7 @@ def validate_call(text):
         and "their covering" in text,
         "double_top_prints_named": "$63.00" in text and "$62.97" in text,
         "invalidation_named": "wrong below $62.99" in text,
-        "routes_converge": abs(ROUTE_A - ROUTE_B) <= 0.25,
+        "routes_converge": assert_routes_converge(),
         "target_is_route_midpoint": abs(TARGET - (ROUTE_A + ROUTE_B) / 2) < 0.01,
         # Consistency: target above the Dec 9 reclaim high (a real extension,
         # not a restatement of spot); invalidation sits between the shelf and
@@ -94,6 +110,11 @@ def validate_call(text):
         "target_above_reclaim_high": TARGET > DEC9_HIGH > SPOT_AT_BUILD,
         "invalidation_kills_thesis": SHELF < INVALIDATION < DEC9_HIGH,
         "shelf_triple_tested": SHELF < DEC9_LOW < DEC7_HIGH,
+        # Extension discipline: the move from spot to target must fit
+        # inside a daily range SOL has already demonstrated this week
+        # (Dec 6 range 6.51, Dec 9 range 4.55; required move is 5.09).
+        "extension_within_demonstrated_range": (TARGET - SPOT_AT_BUILD)
+        <= (DEC6_HIGH - 56.49),
     }
     return checks
 
